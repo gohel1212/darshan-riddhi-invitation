@@ -418,9 +418,11 @@
     if (!state.pdfJsDoc) return;
     const page = await state.pdfJsDoc.getPage(state.activePageIndex + 1);
 
-    // Target crisp preview width around 680px * devicePixelRatio
+    // Target crisp preview width fitting container cleanly on desktop & mobile
     const baseVp = page.getViewport({ scale: 1 });
-    const targetCssWidth = Math.min(680, Math.max(460, baseVp.width * 1.1));
+    const wrap = $('pdfRenderCanvas').closest('.canvas-stage-wrap');
+    const availW = wrap ? Math.max(240, wrap.clientWidth - 22) : 680;
+    const targetCssWidth = Math.min(680, availW);
     const cssScale = targetCssWidth / baseVp.width;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -1341,33 +1343,34 @@
       showToast('Position reset to default preset.');
     });
 
-    // Drag-to-reposition on PDF Canvas
+    // Drag-to-reposition on PDF Canvas (mouse + touch)
     const stage = $('canvasStage');
+    stage.style.touchAction = 'none';
     let dragging = false;
-    let dragStartMouse = { x: 0, y: 0 };
+    let dragStartPt = { x: 0, y: 0 };
     let dragStartCfg = { xPct: 0, yPct: 0, line2XPct: 0 };
 
-    stage.addEventListener('mousedown', (e) => {
-      if (!state.pdfJsDoc) return;
+    function startDrag(clientX, clientY) {
+      if (!state.pdfJsDoc) return false;
       const cfg = getSlotConfig();
-      if (!cfg.enabled) return;
-      e.preventDefault();
+      if (!cfg.enabled) return false;
       dragging = true;
-      dragStartMouse = { x: e.clientX, y: e.clientY };
+      dragStartPt = { x: clientX, y: clientY };
       dragStartCfg = {
         xPct: Number(cfg.xPct),
         yPct: Number(cfg.yPct),
         line2XPct: Number(cfg.line2XPct ?? cfg.xPct)
       };
-    });
+      return true;
+    }
 
-    window.addEventListener('mousemove', (e) => {
+    function moveDrag(clientX, clientY) {
       if (!dragging) return;
       const rect = $('pdfRenderCanvas').getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      const dxPct = ((e.clientX - dragStartMouse.x) / rect.width) * 100;
-      const dyPct = ((e.clientY - dragStartMouse.y) / rect.height) * 100;
+      const dxPct = ((clientX - dragStartPt.x) / rect.width) * 100;
+      const dyPct = ((clientY - dragStartPt.y) / rect.height) * 100;
 
       const cfg = getSlotConfig();
       cfg.xPct = Math.max(0, Math.min(95, +(dragStartCfg.xPct + dxPct).toFixed(2)));
@@ -1376,13 +1379,51 @@
 
       syncPageControls();
       renderOverlayPreview();
-    });
+    }
 
-    window.addEventListener('mouseup', () => {
+    function endDrag() {
       if (dragging) {
         dragging = false;
         saveStateToStorage();
       }
+    }
+
+    stage.addEventListener('mousedown', (e) => {
+      if (startDrag(e.clientX, e.clientY)) e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+
+    stage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1 && startDrag(e.touches[0].clientX, e.touches[0].clientY)) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+    window.addEventListener(
+      'touchmove',
+      (e) => {
+        if (dragging && e.touches.length === 1) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      },
+      { passive: false }
+    );
+    window.addEventListener('touchend', endDrag);
+
+    let resizeTimer = null;
+    let lastWinW = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (Math.abs(window.innerWidth - lastWinW) < 12) return;
+      lastWinW = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        renderActivePdfPage();
+      }, 220);
     });
 
     // Global Style Controls

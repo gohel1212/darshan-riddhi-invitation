@@ -208,6 +208,75 @@
     .history-item:last-child {
       border-bottom: none;
     }
+    .submit-card,
+    .preview-card {
+      min-width: 0;
+    }
+    .mobile-preview-link {
+      display: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--maroon);
+      text-decoration: none;
+      padding: 6px;
+      border: 1px dashed #d5c6b3;
+      border-radius: 6px;
+      background: #fdf9f3;
+    }
+    @media (max-width: 960px) {
+      .mobile-preview-link {
+        display: block;
+      }
+    }
+    @media (max-width: 600px) {
+      .form-page-wrap {
+        margin: 10px auto;
+        padding: 0 10px 24px;
+        gap: 14px;
+      }
+      .submit-card-head {
+        padding: 14px;
+      }
+      .submit-card-head h2 {
+        font-size: 18px;
+      }
+      .submit-form-body {
+        padding: 14px;
+        gap: 12px;
+      }
+      .card-choice-grid {
+        grid-template-columns: 1fr;
+      }
+      .chip-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .big-input {
+        font-size: 16px !important;
+        padding: 10px 12px !important;
+      }
+      .btn-submit-generate {
+        min-height: 48px;
+        font-size: 16px;
+      }
+      .result-actions {
+        flex-direction: column;
+      }
+      .result-actions .btn {
+        width: 100%;
+        min-height: 42px;
+      }
+      .preview-body {
+        padding: 8px;
+      }
+      .preview-card-head {
+        padding: 10px 12px;
+      }
+      .history-list {
+        padding: 10px 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -314,6 +383,8 @@
           Generate Invitation PDF
         </button>
 
+        <a href="#livePreviewSection" class="mobile-preview-link">View Live Card Preview &darr;</a>
+
         <div id="resultBox" class="result-box hidden">
           <div id="resultTitle" class="result-title">Invitation ready!</div>
           <div class="result-actions">
@@ -331,7 +402,7 @@
     </section>
 
     <!-- LIVE PREVIEW CARD -->
-    <section class="preview-card">
+    <section id="livePreviewSection" class="preview-card">
       <div class="preview-card-head">
         <h3>Live Preview</h3>
         <div id="formPageTabs" class="page-tabs"></div>

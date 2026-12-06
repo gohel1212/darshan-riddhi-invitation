@@ -219,7 +219,9 @@
     if (!state.pdfJsDoc) return;
     const page = await state.pdfJsDoc.getPage(state.activePageIndex + 1);
     const baseVp = page.getViewport({ scale: 1 });
-    const targetCssWidth = Math.min(620, Math.max(400, baseVp.width * 1.05));
+    const wrap = $('formPdfCanvas').closest('.preview-body');
+    const availW = wrap ? Math.max(240, wrap.clientWidth - 24) : 620;
+    const targetCssWidth = Math.min(620, availW);
     const cssScale = targetCssWidth / baseVp.width;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -611,6 +613,17 @@
       $('resultBox').classList.add('hidden');
       $('formGuestName').focus();
       renderOverlay();
+    });
+
+    let resizeTimer = null;
+    let lastWinW = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (Math.abs(window.innerWidth - lastWinW) < 12) return;
+      lastWinW = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        renderPreviewPage();
+      }, 220);
     });
   }
 
