@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gujarati Wedding Invitation Name Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700&family=Hind+Vadodara:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Gujarati:wght@400;500;600;700&family=Rasa:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">શુભ વિવાહ</div>
+      <div>
+        <h1>Gujarati Invitation Name Generator</h1>
+        <p class="subtitle">Upload Excel/CSV or add guests manually &bull; Generate 150+ personalized PDFs in one click</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="serverBadge" class="status-pill status-checking">Checking mode...</div>
+      <a href="index.html" class="btn btn-secondary">Submit Form View</a>
+      <button id="btnDownloadSample" class="btn btn-secondary" title="Download a UTF-8 sample CSV template with Gujarati names">
+        Download Sample Sheet
+      </button>
+      <button id="btnOpenOutput" class="btn btn-secondary" title="Open Generated_Invitations folder">
+        Open Output Folder
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: GUEST LIST -->
+    <section class="panel panel-guests">
+      <div class="panel-header">
+        <div class="panel-title-row">
+          <h2>1. Guest List (ગુજરાતી નામ યાદી)</h2>
+          <span id="guestCountBadge" class="count-badge">0 Guests</span>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="manual" role="tab">Add Manually</button>
+        <button class="tab-btn" data-tab="sheet" role="tab">Upload Sheet (Excel/CSV)</button>
+        <button class="tab-btn" data-tab="paste" role="tab">Bulk Paste</button>
+      </div>
+
+      <!-- TAB 1: MANUAL ENTRY -->
+      <div id="tab-manual" class="tab-content active">
+        <form id="manualAddForm" class="manual-form">
+          <div class="form-row">
+            <div class="field grow">
+              <label for="inputGuestName">Full Name in Gujarati *</label>
+              <input id="inputGuestName" type="text" placeholder="દા.ત. રમેશભાઈ મગનભાઈ પટેલ" autocomplete="off" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field grow">
+              <label for="inputGuestLine2">Line 2 / City / Note (Optional)</label>
+              <input id="inputGuestLine2" type="text" placeholder="દા.ત. સહપરિવાર, રાજકોટ" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-add">+ Add Guest</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: SHEET UPLOAD -->
+      <div id="tab-sheet" class="tab-content">
+        <div id="sheetDropZone" class="drop-zone">
+          <input id="sheetFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden />
+          <div class="drop-icon">&#128196;</div>
+          <p class="drop-title">Drop Excel (.xlsx, .xls) or CSV (.csv) here, or <button type="button" id="btnBrowseSheet" class="link-btn">browse file</button></p>
+          <p class="drop-hint">Supports Gujarati Unicode text. Tip: Use UTF-8 CSV or standard Excel .xlsx.</p>
+        </div>
+
+        <div id="sheetMapper" class="sheet-mapper hidden">
+          <div class="mapper-header">
+            <strong id="sheetFileName">sheet.xlsx</strong>
+            <span id="sheetRowCount" class="muted"></span>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="selectNameCol">Main Name Column</label>
+              <select id="selectNameCol"></select>
+            </div>
+            <div class="field">
+              <label for="selectLine2Col">Line 2 / City Column (Optional)</label>
+              <select id="selectLine2Col"></select>
+            </div>
+          </div>
+          <div class="mapper-actions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkSheetHasHeader" checked />
+              First row is header
+            </label>
+            <div class="btn-group">
+              <button type="button" id="btnImportAppend" class="btn btn-primary btn-sm">Append to List</button>
+              <button type="button" id="btnImportReplace" class="btn btn-secondary btn-sm">Replace List</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BULK PASTE -->
+      <div id="tab-paste" class="tab-content">
+        <div class="field">
+          <label for="pasteTextarea">Paste names (one guest per line; optionally separate Line 2 with <code>|</code> or Tab)</label>
+          <textarea id="pasteTextarea" rows="4" placeholder="રમેશભાઈ મગનભાઈ પટેલ&#10;સુરેશભાઈ કાનજીભાઈ ગોહેલ | સહપરિવાર, કેશોદ&#10;અ.સૌ. ભાવનાબેન જગદીશભાઈ પરમાર"></textarea>
+        </div>
+        <div class="paste-actions">
+          <button type="button" id="btnBulkAdd" class="btn btn-primary btn-sm">+ Add All Lines</button>
+        </div>
+      </div>
+
+      <!-- GUEST TABLE CONTROLS -->
+      <div class="list-toolbar">
+        <input id="guestSearch" type="search" class="search-input" placeholder="Search guests..." />
+        <div class="btn-group">
+          <button type="button" id="btnDeduplicate" class="btn btn-ghost btn-xs" title="Remove exact duplicate names">Remove Duplicates</button>
+          <button type="button" id="btnClearGuests" class="btn btn-ghost-danger btn-xs" title="Clear all guests">Clear All</button>
+        </div>
+      </div>
+
+      <div class="guest-list-wrap">
+        <table class="guest-table">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th>Full Name (Gujarati)</th>
+              <th>Line 2 / Note</th>
+              <th class="col-act">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="guestTableBody">
+            <tr class="empty-row">
+              <td colspan="4">No guests added yet. Upload a sheet or add names manually above.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: PDF PREVIEW + PLACEMENT + GENERATE -->
+    <section class="panel panel-preview">
+      <div class="panel-header">
+        <div class="panel-title-row">
+          <h2>2. Invitation Template &amp; Live Preview</h2>
+          <div class="pdf-picker-row">
+            <select id="pdfTemplateSelect" title="Select Invitation PDF"></select>
+            <label class="btn btn-secondary btn-sm upload-pdf-label">
+              Custom PDF
+              <input id="customPdfInput" type="file" accept=".pdf" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE TABS -->
+      <div class="page-selector-bar">
+        <div id="pageTabs" class="page-tabs"></div>
+        <label class="checkbox-label page-enable-toggle">
+          <input type="checkbox" id="chkPageEnabled" />
+          <span>Write name on this page</span>
+        </label>
+      </div>
+
+      <!-- PREVIEW + CONTROLS GRID -->
+      <div class="preview-workspace">
+        <div class="canvas-stage-wrap">
+          <div class="preview-nav">
+            <button type="button" id="btnPrevGuest" class="btn btn-ghost btn-xs">&larr; Prev</button>
+            <span id="previewGuestLabel" class="preview-guest-label">Sample Preview</span>
+            <button type="button" id="btnNextGuest" class="btn btn-ghost btn-xs">Next &rarr;</button>
+          </div>
+
+          <div id="canvasStage" class="canvas-stage">
+            <canvas id="pdfRenderCanvas"></canvas>
+            <canvas id="overlayPreviewCanvas"></canvas>
+            <div id="dragHandleHint" class="drag-hint">Drag anywhere on the name to reposition</div>
+          </div>
+        </div>
+
+        <div class="controls-sidebar">
+          <div class="control-group">
+            <h3>Position on <span id="activePageNameLabel">Page 1</span></h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="ctrlXPct">Left X (%)</label>
+                <input id="ctrlXPct" type="number" step="0.2" min="0" max="95" />
+              </div>
+              <div class="field">
+                <label for="ctrlYPct">Baseline Y (%)</label>
+                <input id="ctrlYPct" type="number" step="0.2" min="2" max="98" />
+              </div>
+              <div class="field">
+                <label for="ctrlMaxWidthPct">Max Width (%)</label>
+                <input id="ctrlMaxWidthPct" type="number" step="0.5" min="10" max="95" />
+              </div>
+              <div class="field">
+                <label for="ctrlLine2XPct">Line 2 X (%)</label>
+                <input id="ctrlLine2XPct" type="number" step="0.2" min="0" max="95" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:6px;">
+              <div class="field">
+                <label for="ctrlLineGapPct">Line Gap (%)</label>
+                <input id="ctrlLineGapPct" type="number" step="0.1" min="1" max="10" />
+              </div>
+              <div class="field">
+                <label for="ctrlOverflowMode">Long Name Fit</label>
+                <select id="ctrlOverflowMode">
+                  <option value="shrink">Auto-Shrink Font</option>
+                  <option value="wrap">Wrap to Next Line</option>
+                </select>
+              </div>
+            </div>
+            <div class="control-inline-actions">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkIncludeLine2OnPage" checked />
+                Show Line 2 / City on this page
+              </label>
+              <button type="button" id="btnResetPreset" class="btn btn-ghost btn-xs">Reset Preset</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Gujarati Font &amp; Style</h3>
+            <div class="field">
+              <label for="ctrlFontFamily">Font Family</label>
+              <select id="ctrlFontFamily">
+                <option value="Noto Serif Gujarati">Noto Serif Gujarati (Traditional)</option>
+                <option value="Noto Sans Gujarati">Noto Sans Gujarati (Clean)</option>
+                <option value="Anek Gujarati">Anek Gujarati (Elegant)</option>
+                <option value="Rasa">Rasa (Calligraphic)</option>
+                <option value="Hind Vadodara">Hind Vadodara (Modern)</option>
+                <option value="Nirmala UI">Nirmala UI (Windows Offline)</option>
+              </select>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="ctrlFontSize">Size (pt)</label>
+                <input id="ctrlFontSize" type="number" step="0.5" min="6" max="36" />
+              </div>
+              <div class="field">
+                <label for="ctrlFontWeight">Weight</label>
+                <select id="ctrlFontWeight">
+                  <option value="400">Regular</option>
+                  <option value="500">Medium</option>
+                  <option value="600">Semi-Bold</option>
+                  <option value="700">Bold</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ctrlAlign">Align</label>
+                <select id="ctrlAlign">
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="color-row">
+              <label for="ctrlColor">Text Color</label>
+              <div class="swatches">
+                <button type="button" class="swatch" data-color="#6E1F1A" style="background:#6E1F1A" title="Card Maroon"></button>
+                <button type="button" class="swatch" data-color="#8A1C1C" style="background:#8A1C1C" title="Rich Crimson"></button>
+                <button type="button" class="swatch" data-color="#3B1A16" style="background:#3B1A16" title="Deep Brown"></button>
+                <button type="button" class="swatch" data-color="#1E293B" style="background:#1E293B" title="Dark Slate"></button>
+                <button type="button" class="swatch" data-color="#1D3557" style="background:#1D3557" title="Royal Blue"></button>
+                <input id="ctrlColor" type="color" value="#6E1F1A" />
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Optional Prefix / Suffix &amp; Output</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="ctrlPrefix">Name Prefix</label>
+                <input id="ctrlPrefix" type="text" placeholder="e.g. શ્રી (optional)" />
+              </div>
+              <div class="field">
+                <label for="ctrlSuffix">Name Suffix</label>
+                <input id="ctrlSuffix" type="text" placeholder="e.g. સહપરિવાર" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:6px;">
+              <div class="field">
+                <label for="ctrlFileNaming">PDF Filename</label>
+                <select id="ctrlFileNaming">
+                  <option value="numbered">001 - Guest Name.pdf</option>
+                  <option value="name_only">Guest Name.pdf</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ctrlSubfolder">Output Subfolder</label>
+                <input id="ctrlSubfolder" type="text" placeholder="e.g. Main_Card" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GENERATE BAR -->
+      <div class="generate-footer">
+        <div id="progressArea" class="progress-area hidden">
+          <div class="progress-text-row">
+            <span id="progressLabel">Preparing...</span>
+            <span id="progressCount">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="generate-buttons">
+          <button type="button" id="btnTestSingle" class="btn btn-secondary">
+            Test Current Preview PDF
+          </button>
+          <button type="button" id="btnGenerateAll" class="btn btn-generate">
+            Generate All Invitations (0)
+          </button>
+          <button type="button" id="btnCancelGenerate" class="btn btn-danger hidden">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- External Libraries with reliable CDN fallbacks -->
+  <script>
+    window.__libLoadPromises = (function () {
+      function loadScript(urls) {
+        return new Promise((resolve, reject) => {
+          let i = 0;
+          function tryNext() {
+            if (i >= urls.length) {
+              reject(new Error('Failed to load: ' + urls[0]));
+              return;
+            }
+            const s = document.createElement('script');
+            s.src = urls[i++];
+            s.async = false;
+            s.onload = () => resolve();
+            s.onerror = () => {
+              s.remove();
+              tryNext();
+            };
+            document.head.appendChild(s);
+          }
+          tryNext();
+        });
+      }
+
+      return Promise.all([
+        loadScript([
+          'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+          'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'
+        ]),
+        loadScript([
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+        ]),
+        loadScript([
+          'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+          'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+        ]),
+        loadScript([
+          'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+        ])
+      ]);
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darshan Weds Riddhi — Invitation Generator Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600;700&family=Hind+Vadodara:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Serif+Gujarati:wght@400;500;600;700&family=Rasa:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .form-page-wrap {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .form-page-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+    .submit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(43, 29, 25, 0.08);
+      overflow: hidden;
+    }
+    .submit-card-head {
+      background: linear-gradient(135deg, #fdf6ec 0%, #f7ebd9 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .submit-card-head .ganesh {
+      font-family: "Noto Serif Gujarati", "Nirmala UI", serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--maroon);
+      margin-bottom: 4px;
+    }
+    .submit-card-head h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--maroon-dark);
+    }
+    .submit-card-head p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .submit-form-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .card-choice {
+      border: 1.5px solid #d9cbb8;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      background: #fcfaf7;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card-choice input {
+      display: none;
+    }
+    .card-choice.selected {
+      border-color: var(--maroon);
+      background: #fdf2f2;
+      box-shadow: 0 0 0 2px rgba(123, 30, 30, 0.12);
+    }
+    .card-choice-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+    .card-choice-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip-btn {
+      border: 1px solid #d9cbb8;
+      background: #faf6f0;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: "Noto Serif Gujarati", "Nirmala UI", sans-serif;
+    }
+    .chip-btn:hover {
+      border-color: var(--maroon);
+      background: var(--maroon-light);
+      color: var(--maroon-dark);
+    }
+    .big-input {
+      padding: 10px 12px !important;
+      font-size: 15px !important;
+      font-family: "Noto Serif Gujarati", "Nirmala UI", sans-serif !important;
+    }
+    .btn-submit-generate {
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 15.5px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7b1e1e 0%, #5c1414 100%);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(123, 30, 30, 0.28);
+      transition: filter 0.15s;
+    }
+    .btn-submit-generate:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+    .btn-submit-generate:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .result-box {
+      border: 1px solid #a7dfc0;
+      background: #ecfaf2;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #146336;
+    }
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .preview-card-head {
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-card-head h3 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--maroon-dark);
+    }
+    .preview-body {
+      padding: 14px;
+      background: #ebe3d7;
+      display: flex;
+      justify-content: center;
+    }
+    .history-list {
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      background: #fcfaf6;
+    }
+    .history-list h4 {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5d9c9;
+      font-size: 12.5px;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">શુભ વિવાહ</div>
+      <div>
+        <h1>Invitation Submit Form</h1>
+        <p class="subtitle">Enter guest name in Gujarati &amp; click Generate to create personalized PDF</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="formModeBadge" class="status-pill status-checking">Loading...</div>
+      <a href="bulk.html" class="btn btn-secondary">Bulk Upload (150+ Sheet) &amp; Layout Editor</a>
+    </div>
+  </header>
+
+  <main class="form-page-wrap">
+    <!-- SUBMIT FORM CARD -->
+    <section class="submit-card">
+      <div class="submit-card-head">
+        <div class="ganesh">॥ શ્રી ગણેશાય નમઃ ॥</div>
+        <h2>Darshan Weds Riddhi</h2>
+        <p>Fill out the form below to generate a personalized PDF invitation</p>
+      </div>
+
+      <form id="inviteSubmitForm" class="submit-form-body">
+        <div class="field">
+          <label>1. Select Invitation Card</label>
+          <div class="card-choice-grid" id="cardChoiceGrid">
+            <label class="card-choice selected" data-pdf="GOHEL.pdf">
+              <input type="radio" name="cardChoice" value="GOHEL.pdf" checked />
+              <span class="card-choice-title">Main Wedding Card</span>
+              <span class="card-choice-sub">GOHEL.pdf (4 Pages)</span>
+            </label>
+            <label class="card-choice" data-pdf="GOHEL = card.pdf">
+              <input type="radio" name="cardChoice" value="GOHEL = card.pdf" />
+              <span class="card-choice-title">સસ્નેહ નિમંત્રણ</span>
+              <span class="card-choice-sub">GOHEL = card.pdf (2 Pages)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="formGuestName">2. Full Name in Gujarati (ગુજરાતીમાં પૂરું નામ) *</label>
+          <input
+            id="formGuestName"
+            type="text"
+            class="big-input"
+            placeholder="દા.ત. શ્રી રમેશભાઈ મગનભાઈ પટેલ"
+            autocomplete="off"
+            required
+          />
+          <div class="chip-row" aria-label="Quick Gujarati prefixes">
+            <button type="button" class="chip-btn" data-prefix="શ્રી ">+ શ્રી</button>
+            <button type="button" class="chip-btn" data-prefix="અ.સૌ. ">+ અ.સૌ.</button>
+            <button type="button" class="chip-btn" data-prefix="ગં.સ્વ. ">+ ગં.સ્વ.</button>
+            <button type="button" class="chip-btn" data-prefix="ચિ. ">+ ચિ.</button>
+            <button type="button" class="chip-btn" data-prefix="કુ. ">+ કુ.</button>
+            <button type="button" class="chip-btn" data-prefix="ડો. ">+ ડો.</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="formLine2">3. Line 2 / City / Note (Optional)</label>
+          <input
+            id="formLine2"
+            type="text"
+            class="big-input"
+            placeholder="દા.ત. સહપરિવાર, કેશોદ"
+            autocomplete="off"
+          />
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-line2="સહપરિવાર">+ સહપરિવાર</button>
+            <button type="button" class="chip-btn" data-line2="સહપરિવાર, કેશોદ">+ સહપરિવાર, કેશોદ</button>
+            <button type="button" class="chip-btn" data-line2="સહપરિવાર, રાજકોટ">+ સહપરિવાર, રાજકોટ</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="formFontFamily">Gujarati Font</label>
+            <select id="formFontFamily">
+              <option value="Noto Serif Gujarati">Noto Serif Gujarati</option>
+              <option value="Noto Sans Gujarati">Noto Sans Gujarati</option>
+              <option value="Anek Gujarati">Anek Gujarati</option>
+              <option value="Rasa">Rasa</option>
+              <option value="Hind Vadodara">Hind Vadodara</option>
+              <option value="Nirmala UI">Nirmala UI</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="formColor">Text Color</label>
+            <select id="formColor">
+              <option value="#6E1F1A">Card Maroon</option>
+              <option value="#8A1C1C">Rich Crimson</option>
+              <option value="#3B1A16">Deep Brown</option>
+              <option value="#1D3557">Royal Blue</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="btnFormGenerate" class="btn-submit-generate">
+          Generate Invitation PDF
+        </button>
+
+        <div id="resultBox" class="result-box hidden">
+          <div id="resultTitle" class="result-title">Invitation ready!</div>
+          <div class="result-actions">
+            <button type="button" id="btnDownloadLast" class="btn btn-primary btn-sm">Download PDF</button>
+            <button type="button" id="btnOpenGeneratedFolder" class="btn btn-secondary btn-sm hidden">Open Output Folder</button>
+            <button type="button" id="btnResetForm" class="btn btn-ghost btn-sm">Create Another</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="recentHistory" class="history-list hidden">
+        <h4>Recently Generated in This Session</h4>
+        <div id="historyItems"></div>
+      </div>
+    </section>
+
+    <!-- LIVE PREVIEW CARD -->
+    <section class="preview-card">
+      <div class="preview-card-head">
+        <h3>Live Preview</h3>
+        <div id="formPageTabs" class="page-tabs"></div>
+      </div>
+      <div class="preview-body">
+        <div class="canvas-stage" style="cursor: default;">
+          <canvas id="formPdfCanvas"></canvas>
+          <canvas id="formOverlayCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    window.__libLoadPromises = (function () {
+      function loadScript(urls) {
+        return new Promise((resolve, reject) => {
+          let i = 0;
+          function tryNext() {
+            if (i >= urls.length) {
+              reject(new Error('Failed to load: ' + urls[0]));
+              return;
+            }
+            const s = document.createElement('script');
+            s.src = urls[i++];
+            s.async = false;
+            s.onload = () => resolve();
+            s.onerror = () => {
+              s.remove();
+              tryNext();
+            };
+            document.head.appendChild(s);
+          }
+          tryNext();
+        });
+      }
+      return Promise.all([
+        loadScript([
+          'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+          'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+        ]),
+        loadScript([
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+        ])
+      ]);
+    })();
+  </script>
+  <script src="form.js"></script>
+</body>
+</html>
