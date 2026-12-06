@@ -618,7 +618,7 @@ textarea:focus {
 
 .preview-workspace {
   display: grid;
-  grid-template-columns: 1fr 310px;
+  grid-template-columns: minmax(0, 1fr) 310px;
   gap: 14px;
   padding: 14px;
   align-items: start;
@@ -626,13 +626,13 @@ textarea:focus {
 
 @media (max-width: 1380px) {
   .preview-workspace {
-    grid-template-columns: 1fr 280px;
+    grid-template-columns: minmax(0, 1fr) 280px;
   }
 }
 
 @media (max-width: 860px) {
   .preview-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -644,6 +644,8 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .preview-nav {
@@ -707,6 +709,8 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .control-group {
@@ -714,6 +718,8 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .control-group h3 {
@@ -725,13 +731,13 @@ textarea:focus {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
 .grid-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
   margin-top: 8px;
 }
@@ -751,6 +757,7 @@ textarea:focus {
   justify-content: space-between;
   margin-top: 8px;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .color-row label {
@@ -763,6 +770,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 5px;
+  flex-wrap: wrap;
 }
 
 .swatch {
@@ -973,7 +981,21 @@ input[type="color"] {
   }
 
   .grid-3 {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .canvas-stage {
+    width: 100%;
+  }
+
+  #pdfRenderCanvas,
+  #formPdfCanvas {
+    width: 100% !important;
+    height: auto !important;
   }
 
   .generate-buttons {
